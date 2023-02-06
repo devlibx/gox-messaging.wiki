@@ -106,4 +106,4 @@ if r, ok := producer.(messaging.ErrorReporter); ok {
 }
 ```
 
-```r.GetErrorReport()``` method will give ```enabled=false``` if this producer does not support this error reporting Or if it is disabled using config.
+```r.GetErrorReport()``` method will give ```enabled=false``` if this producer does not support this error reporting Or if it is disabled using config. ```ev.RawPayload``` is the payload you had sent in Send call.
