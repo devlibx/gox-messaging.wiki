@@ -66,3 +66,42 @@ if result.Err != nil {
 fmt.Println(result.RawPayload)
 ```
 
+---
+### Handle error from Kafka
+This is a generic way to handle errors. In sync mode, we give you the error when Send() API call returns. This error channel is also an additional way to get the same error
+
+This is done to handle errors in a common way in sync/async (if you switch between sync and async mode for the given topic). However, we recommend handling errors from return value in Sycn mode.
+
+When you use Kafka in async mode, you do not get the error when you call the Send() method. To get the errors, lib gets these error reports
+from the underlying lib. These errors are published to the client via the error channel.
+
+To get the errors you can do the following:
+1. Set up the error channel size. Note, the lib will send errors using this channel if the size is too small OR if you are not consuming the
+error (may be error processing is slower compared to error from Kafka) then error reporting may choke. This can impact sending messages to Kafka.
+We have added some level of timeouts but you can still see issues if the errors are high and error consumption/handling is slow.
+
+Add ```error_reporting_channel_size``` to enable it.
+```yaml
+messaging:
+  enabled: true
+  producers:
+    internal_kafka_topic:
+      ....
+      properties:
+        acks: 1
+        error_reporting_channel_size: 1000000
+````
+If you enable it by setting ```error_reporting_channel_size``` > 0 then you must do the following step (consumption of error). To disable it remove this property or set it to -1 
+
+2. Consumption of errors
+```golang
+if r, ok := producer.(messaging.ErrorReporter); ok {
+     go func() {
+         if ch, enabled, err := r.GetErrorReport(); err == nil && enabled {
+             for errorR := range ch {
+                 fmt.Println(errorR.Err, errorR.RawPayload)
+             }
+         }
+     }()
+}
+```
