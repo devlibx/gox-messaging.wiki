@@ -129,12 +129,17 @@ messaging:
        migration_topic: new_topic
  ```
 Migration strategy:
-1. Setup new Kafka and new topic (if you just want to use the same old Kafka cluster then use the old cluster name in migration_endpoint)
+Follow this to avoid loss of messages during migration. Don't start to publish a new topic before step (3).
+1. Setup new Kafka and new topic (you can use the old Kafka cluster and new topic also)
 2. Add ```migration_*``` properties and restart you service
-3. Now you will consume from both topic    
-4. Once you drain the old topic then you can edit back the config and use the new topic and endpoint and delete ```migration_*``` properties
+3. Now your service can start from both topics -> you are ready now    
+4. Stop publishing old topics and start to publish new topics
+   - If possible, give some time to drain old topic (not mandatory but it will be good to have)
+5. [housekeeping at the end] Once you drain the old topic then you can edit back the config and use the new topic and endpoint as main and delete ```migration_*``` properties
+
+Why do we follow this above approach -> This is to avoid coordination between the consumer and producer. You can do the setup and ask other team to switch produce whenever they have time.
 
 NOTE
-1. Migration is supported for Kafka consumers only. 
-2. Before you delete the old topic or Kafka cluster -> edit back the config and remove ```migration_*``` properties and use the new topic and cluster in the config. Also make ```migration_enabled: false```
-3. Since both the topics are consumed together, then you may miss the ordering of messages if you have messages for same key in both topics
+1. Migration is supported for Kafka consumers only  
+2. Before you delete the old topic or Kafka cluster -> complete step (5) from above 
+3. Since both topics are consumed together, you may miss the ordering of messages if you have messages for the same key in both topics
