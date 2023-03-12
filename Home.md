@@ -127,11 +127,11 @@ messaging:
        migration_enabled: true
        migration_endpoint: abcd:9092
        migration_topic: new_topic
-```
+ ```
 Migration strategy:
-1. Setup new Kafka and new topic (if you just want to use the same Kafka cluster then use the old cluster name in migration_endpoint)
+1. Setup new Kafka and new topic (if you just want to use the same old Kafka cluster then use the old cluster name in migration_endpoint)
 2. Add ```migration_*``` properties and restart you service
-3. Now you will consume from both topic 
+3. Now you will consume from both topic    
 4. Once you drain the old topic then you can edit back the config and use the new topic and endpoint and delete ```migration_*``` properties
 
 NOTE
