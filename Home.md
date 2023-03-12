@@ -107,3 +107,33 @@ if r, ok := producer.(messaging.ErrorReporter); ok {
 ```
 
 ```r.GetErrorReport()``` method will give ```enabled=false``` if this producer does not support this error reporting Or if it is disabled using config. ```ev.RawPayload``` is the payload you had sent in Send call.
+
+---
+
+# Migration 
+There are times when you may want to move from one Kafka cluster to new Kafka cluster. Or may be move from topic A to topic B in same Kafka cluster
+
+You can use the following settings for this migration for consumers:
+Here is a example where you use {kafka=localhost:9092, topic=my_topic} and now want to migrate to {kafka=abcd:9092, topic=new_topic}
+``` yaml
+messaging:
+  enabled: true
+  consumers:
+    orders_processing:
+       name: orders_processing
+       endpoint: localhost:9092
+       topic: my_topic 
+       ... 
+       migration_enabled: true
+       migration_endpoint: abcd:9092
+       migration_topic: new_topic
+```
+Migration strategy:
+1. Setup new Kafka and new topic (if you just want to use the same Kafka cluster then use the old cluster name in migration_endpoint)
+2. Add ```migration_*``` properties and restart you service
+3. Now you will consume from both topic 
+4. Once you drain the old topic then you can edit back the config and use the new topic and endpoint and delete ```migration_*``` properties
+
+NOTE - 
+1. Migration is supported for Kafka consumers only. 
+2. Before you delete the old topic or Kafka cluster -> edit back the config and remove ```migration_*``` properties and use the new topic and cluster in the config. Also make ```migration_enabled: false```
